@@ -1,0 +1,17 @@
+# Sistema operativo y editores
+.DS_Store
+.idea/
+
+# Variables de entorno
+.env
+
+# Backend (Python / Django)
+__pycache__/
+*.pyc
+.venv/
+db.sqlite3
+
+# Frontend (Node / Angular)
+node_modules/
+dist/
+.angular/
