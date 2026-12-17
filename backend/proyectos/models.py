@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import (
     MaxLengthValidator, MaxValueValidator, MinLengthValidator, MinValueValidator, RegexValidator,
 )
@@ -36,6 +37,14 @@ class Estado(models.TextChoices):
 
 ATRASADO = 'ATRASADO'
 
+# Transiciones permitidas para el cambio manual de estado
+TRANSICIONES = {
+    Estado.PENDIENTE: [Estado.EN_PROGRESO],
+    Estado.EN_PROGRESO: [Estado.PENDIENTE, Estado.FINALIZADO],
+    Estado.FINALIZADO: [Estado.EN_PROGRESO],
+}
+
+
 class ProyectoQuerySet(models.QuerySet):
     def atrasados(self):
         """No finalizados con fecha límite vencida o con algún entregable atrasado."""
@@ -73,6 +82,23 @@ class Proyecto(models.Model):
     def __str__(self):
         return self.nombre
 
+    def clean(self):
+        for campo in ('fecha_inicio', 'fecha_limite'):
+            fecha = getattr(self, campo)
+            if fecha and not 2000 <= fecha.year <= 2100:
+                raise ValidationError({campo: 'La fecha debe estar entre los años 2000 y 2100.'})
+        if self.fecha_inicio and self.fecha_limite:
+            if self.fecha_limite < self.fecha_inicio:
+                raise ValidationError(
+                    {'fecha_limite': 'La fecha límite no puede ser anterior a la fecha de inicio.'}
+                )
+            if self.pk and self.entregables.exclude(
+                fecha_entrega__range=(self.fecha_inicio, self.fecha_limite)
+            ).exists():
+                raise ValidationError(
+                    {'fecha_limite': 'Hay entregables fuera del nuevo rango de fechas.'}
+                )
+
     def progreso(self):
         """Porcentaje de entregables entregados."""
         entregables = list(self.entregables.all())
@@ -88,6 +114,18 @@ class Proyecto(models.Model):
 
     def estado_visual(self):
         return ATRASADO if self.esta_atrasado() else self.estado
+
+    def cambiar_estado(self, nuevo):
+        if nuevo not in TRANSICIONES[self.estado]:
+            raise ValidationError(
+                {'estado': f'No se puede pasar de {self.get_estado_display()} a {Estado(nuevo).label}.'}
+            )
+        if nuevo == Estado.FINALIZADO and self.progreso() < 100:
+            raise ValidationError(
+                {'estado': 'Para finalizar, todos los entregables deben estar entregados.'}
+            )
+        self.estado = nuevo
+        self.save(update_fields=['estado'])
 
 
 class Entregable(models.Model):
@@ -106,6 +144,15 @@ class Entregable(models.Model):
 
     def __str__(self):
         return self.titulo
+
+    def clean(self):
+        if self.proyecto.estado == Estado.FINALIZADO:
+            raise ValidationError('No se pueden modificar entregables de un proyecto finalizado.')
+        p = self.proyecto
+        if self.fecha_entrega and not p.fecha_inicio <= self.fecha_entrega <= p.fecha_limite:
+            raise ValidationError(
+                {'fecha_entrega': f'Debe estar entre {p.fecha_inicio:%d-%m-%Y} y {p.fecha_limite:%d-%m-%Y}.'}
+            )
 
     def esta_atrasado(self):
         return self.estado == self.PENDIENTE and self.fecha_entrega < hoy()
