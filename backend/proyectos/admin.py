@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import ArchivoSimulado, Cliente, Comentario, Entregable, Proyecto
+
+admin.site.register([Cliente, Proyecto, Entregable, ArchivoSimulado, Comentario])
