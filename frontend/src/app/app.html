@@ -1,0 +1,6 @@
+<div class="aplicacion">
+  <app-barra-lateral />
+  <main class="contenido" #contenido>
+    <router-outlet (activate)="contenido.scrollTop = 0" />
+  </main>
+</div>
