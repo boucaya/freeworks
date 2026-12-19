@@ -1,9 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { ProyectoFormularioComponent } from './pages/proyecto-formulario.component';
 import { ProyectoListaComponent } from './pages/proyecto-lista.component';
 
 const routes: Routes = [
   { path: '', component: ProyectoListaComponent, title: 'Proyectos · FreeWorks' },
+  { path: 'nuevo', component: ProyectoFormularioComponent, title: 'Nuevo proyecto · FreeWorks' },
+  { path: ':id/editar', component: ProyectoFormularioComponent, title: 'Editar proyecto · FreeWorks' },
 ];
 
 @NgModule({
