@@ -1,0 +1,66 @@
+<header class="encabezado">
+  <h1>Tablero</h1>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--peligro">{{ error() }}</p>
+}
+
+@if (datos(); as d) {
+  @if (d.atrasadas.length) {
+    <p class="aviso aviso--peligro">Tienes {{ d.atrasadas.length }} entrega(s) atrasada(s).</p>
+  }
+
+  <div class="indicadores">
+    <div class="tarjeta indicador"><span>{{ d.total_proyectos }}</span>Proyectos</div>
+    <div class="tarjeta indicador"><span>{{ d.progreso_promedio }}%</span>Completado promedio</div>
+    <div class="tarjeta indicador"><span>{{ d.por_estado.ATRASADO }}</span>Proyectos atrasados</div>
+    <div class="tarjeta indicador"><span>{{ d.proximas.length }}</span>Entregas por vencer</div>
+  </div>
+
+  <div class="grilla">
+    <section class="tarjeta">
+      <h2>Proyectos por estado</h2>
+      <div class="dona-contenedor">
+        <div class="dona" [style.background]="dona()"><span>{{ d.progreso_promedio }}%</span></div>
+        <ul class="leyenda">
+          @for (e of estados(); track e.estado) {
+            <li><i [style.background]="e.color"></i>{{ e.texto }}: {{ e.total }} ({{ e.porcentaje }}%)</li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Proyectos por prioridad</h2>
+      @for (p of prioridades(); track p.texto) {
+        <div class="barra">
+          <span>{{ p.texto }}</span>
+          <div class="barra__pista"><div class="barra__relleno" [style.width.%]="p.ancho"></div></div>
+          <strong>{{ p.total }}</strong>
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="tarjeta">
+    <h2>Notificaciones</h2>
+    <ul class="lista">
+      @for (a of d.atrasadas; track $index) {
+        <li class="lista__atrasado">
+          <span><strong>{{ a.entregable }}</strong> ({{ a.proyecto }}) lleva {{ -a.dias }} día(s) de atraso.</span>
+          <a [routerLink]="['/proyectos', a.proyecto_id]">Ver</a>
+        </li>
+      }
+      @for (a of d.proximas; track $index) {
+        <li class="lista__proximo">
+          <span><strong>{{ a.entregable }}</strong> ({{ a.proyecto }}) {{ a.dias === 0 ? 'vence hoy' : 'vence en ' + a.dias + ' día(s)' }}.</span>
+          <a [routerLink]="['/proyectos', a.proyecto_id]">Ver</a>
+        </li>
+      }
+      @if (!d.atrasadas.length && !d.proximas.length) {
+        <li class="vacio">No hay entregas atrasadas ni por vencer.</li>
+      }
+    </ul>
+  </section>
+}
