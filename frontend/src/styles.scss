@@ -153,3 +153,17 @@ input, select, textarea {
   > .boton { align-self: flex-end; }
 }
 .error { color: $peligro; font-weight: 400; }
+
+// Detalle
+.estado-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1rem; }
+.lista {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.8rem; border-bottom: 1px solid $borde; }
+  p { margin: 0.3rem 0; }
+  .etiqueta { margin-left: 0.4rem; }
+  &__atrasado { border-left: 4px solid $peligro; }
+  &__proximo { border-left: 4px solid $advertencia; }
+}
+.archivo { display: inline-block; margin-right: 0.8rem; color: $suave; }

@@ -1,0 +1,106 @@
+@if (proyecto(); as p) {
+  <header class="encabezado">
+    <div>
+      <a routerLink="/proyectos" class="texto-suave">&larr; Proyectos</a>
+      <h1>{{ p.nombre }} <app-etiqueta [valor]="p.estado_visual" /></h1>
+    </div>
+    <a class="boton boton--secundario" [routerLink]="['/proyectos', p.id, 'editar']">Editar</a>
+  </header>
+
+  @if (mensaje()) {
+    <p class="aviso aviso--peligro">{{ mensaje() }}</p>
+  }
+
+  <section class="tarjeta">
+    <p>{{ p.descripcion }}</p>
+    <div class="proyecto__datos">
+      <span>Cliente: <strong>{{ p.cliente_nombre }}</strong></span>
+      <span>Prioridad: <app-etiqueta [valor]="p.prioridad" /></span>
+      <span>Inicio: {{ p.fecha_inicio | date: 'dd-MM-yyyy' }}</span>
+      <span>Fecha límite: {{ p.fecha_limite | date: 'dd-MM-yyyy' }}</span>
+    </div>
+    <app-barra-progreso [valor]="p.progreso" />
+    <div class="estado-manual">
+      <span>Estado de avance: <strong>{{ etiquetas[p.estado] }}</strong></span>
+      @for (estado of transiciones(p); track estado) {
+        <button class="boton boton--secundario" (click)="cambiarEstado(estado)">Pasar a {{ etiquetas[estado] }}</button>
+      }
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="encabezado">
+      <h2>Entregables</h2>
+      @if (p.estado !== 'FINALIZADO') {
+        <button class="boton" (click)="mostrarFormulario.set(!mostrarFormulario())">
+          {{ mostrarFormulario() ? 'Cancelar' : '+ Agregar entregable' }}
+        </button>
+      }
+    </div>
+
+    @if (mostrarFormulario()) {
+      <form class="formulario" [formGroup]="entregableForm" (ngSubmit)="agregarEntregable()" novalidate>
+        <div class="formulario__fila">
+          <label>Título * <input formControlName="titulo" />
+            <app-campo-error [control]="entregableForm.controls.titulo" />
+          </label>
+          <label>Fecha de entrega * <input type="date" formControlName="fecha_entrega" [min]="p.fecha_inicio" [max]="p.fecha_limite" />
+            <app-campo-error [control]="entregableForm.controls.fecha_entrega" />
+          </label>
+        </div>
+        <label>Descripción <textarea formControlName="descripcion" rows="2"></textarea></label>
+        <fieldset formArrayName="archivos">
+          <legend>Archivos simulados</legend>
+          @for (archivo of archivos.controls; track $index) {
+            <div class="formulario__fila" [formGroupName]="$index">
+              <label>Nombre <input formControlName="nombre" placeholder="informe.pdf" />
+                <app-campo-error [control]="archivo.controls.nombre" />
+              </label>
+              <label>Tamaño (KB) <input type="number" formControlName="tamano_kb" />
+                <app-campo-error [control]="archivo.controls.tamano_kb" />
+              </label>
+              <button type="button" class="boton boton--secundario" (click)="archivos.removeAt($index)">Quitar</button>
+            </div>
+          }
+          <button type="button" class="boton boton--secundario" (click)="archivos.push(nuevoArchivo())">+ Archivo</button>
+        </fieldset>
+        @if (errorEntregable()) {
+          <p class="aviso aviso--peligro">{{ errorEntregable() }}</p>
+        }
+        <button class="boton" type="submit">Guardar entregable</button>
+      </form>
+    }
+
+    <ul class="lista">
+      @for (e of p.entregables; track e.id) {
+        <li app-entregable-item [entregable]="e" [bloqueado]="p.estado === 'FINALIZADO'" (marcar)="marcar(e)"></li>
+      } @empty {
+        <li class="vacio">Este proyecto aún no tiene entregables.</li>
+      }
+    </ul>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Comentarios del cliente</h2>
+    <form class="formulario" [formGroup]="comentarioForm" (ngSubmit)="comentar()" novalidate>
+      <label>Nuevo comentario <textarea formControlName="texto" rows="2"></textarea>
+        <app-campo-error [control]="comentarioForm.controls.texto" />
+      </label>
+      <button class="boton" type="submit">Registrar comentario</button>
+    </form>
+    <ul class="lista">
+      @for (c of p.comentarios; track c.id) {
+        <li>
+          <div>
+            <p>{{ c.texto }}</p>
+            <small class="texto-suave">{{ p.cliente_nombre }} · {{ c.creado | date: 'dd-MM-yyyy HH:mm' }}</small>
+          </div>
+        </li>
+      } @empty {
+        <li class="vacio">Sin comentarios todavía.</li>
+      }
+    </ul>
+  </section>
+} @else if (mensaje()) {
+  <p class="aviso aviso--peligro">{{ mensaje() }}</p>
+}
