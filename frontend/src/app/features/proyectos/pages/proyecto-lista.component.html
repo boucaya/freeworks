@@ -1,0 +1,50 @@
+<header class="encabezado">
+  <h1>Proyectos</h1>
+  <a class="boton" routerLink="/proyectos/nuevo">+ Nuevo proyecto</a>
+</header>
+
+<form class="filtros tarjeta" [formGroup]="filtros">
+  <div class="pestanas">
+    @for (p of pestanas; track p.valor) {
+      <button type="button" [class.activa]="filtros.value.estado === p.valor" (click)="filtros.patchValue({ estado: p.valor })">
+        {{ p.texto }}
+      </button>
+    }
+  </div>
+  <div class="filtros__campos">
+    <input formControlName="search" placeholder="Buscar por proyecto, entregable o descripción" />
+    <select formControlName="cliente">
+      <option value="">Todos los clientes</option>
+      @for (c of clientes(); track c.id) {
+        <option [value]="c.id">{{ c.nombre }}</option>
+      }
+    </select>
+    <select formControlName="prioridad">
+      <option value="">Todas las prioridades</option>
+      <option value="ALTA">Alta</option>
+      <option value="MEDIA">Media</option>
+      <option value="BAJA">Baja</option>
+    </select>
+    <div class="rango">
+      <span>Fecha límite</span>
+      <input type="date" formControlName="fecha_desde" aria-label="Fecha límite desde" />
+      <span>a</span>
+      <input type="date" formControlName="fecha_hasta" aria-label="Fecha límite hasta" />
+    </div>
+    <button type="button" class="boton boton--secundario" (click)="limpiar()">Limpiar</button>
+  </div>
+</form>
+
+@if (error()) {
+  <p class="aviso aviso--peligro">{{ error() }}</p>
+} @else if (cargando()) {
+  <p class="vacio">Cargando proyectos...</p>
+} @else {
+  <div class="grilla">
+    @for (p of proyectos(); track p.id) {
+      <app-proyecto-tarjeta [proyecto]="p" />
+    } @empty {
+      <p class="vacio">No hay proyectos que coincidan con los filtros.</p>
+    }
+  </div>
+}
