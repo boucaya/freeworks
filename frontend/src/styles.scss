@@ -167,3 +167,26 @@ input, select, textarea {
   &__proximo { border-left: 4px solid $advertencia; }
 }
 .archivo { display: inline-block; margin-right: 0.8rem; color: $suave; }
+
+// Tablero
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.indicador { color: $suave; span { display: block; font-size: 2rem; font-weight: 700; color: $texto; } }
+.dona-contenedor { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.dona {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  span { width: 90px; height: 90px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 700; }
+}
+.leyenda { list-style: none; padding: 0; i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 0.5rem; } }
+.barra {
+  display: grid;
+  grid-template-columns: 60px 1fr 30px;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+  &__pista { background: #e2e8f0; border-radius: 999px; height: 14px; }
+  &__relleno { background: $primario; border-radius: 999px; height: 100%; }
+}
